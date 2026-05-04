@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ouverture du dossier...</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
+    h2 { color: #0078d4; }
+    .path { font-family: Consolas, monospace; background: #f3f2f1; padding: 10px; border-radius: 4px; word-break: break-all; border: 1px solid #c8c6c4; }
+    button { padding: 10px 20px; background: #0078d4; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; margin-top: 15px; }
+    button:hover { background: #106ebe; }
+    .info { color: #666; font-size: 13px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>📂 Ouverture du dossier dans l'Explorateur Windows</h2>
+  <p>Le dossier suivant s'ouvre automatiquement :</p>
+  <p class="path" id="pathDisplay">Chargement...</p>
+  <button onclick="openFolder()">Ouvrir manuellement</button>
+  <p class="info">⚙️ Cette page nécessite l'extension <strong>Local Explorer</strong> installée dans votre navigateur. Cet onglet se fermera automatiquement.</p>
+
+  <script>
+    function getPath() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('path') || '';
+    }
+
+    function openFolder() {
+      const path = getPath();
+      if (path) {
+        window.location.href = 'localexplorer:' + path;
+      }
+    }
+
+    const path = getPath();
+    document.getElementById('pathDisplay').textContent = path || '(aucun chemin fourni)';
+    
+    if (path) {
+      // Lance la redirection après 300ms
+      setTimeout(() => {
+        openFolder();
+        // Ferme l'onglet après 1.5s (si le navigateur l'autorise)
+        setTimeout(() => window.close(), 1500);
+      }, 300);
+    }
+  </script>
+</body>
+</html>
