@@ -28,8 +28,20 @@
     if (path) {
       const target = 'localexplorer:' + path;
       link.href = target;
+
+      // Ferme l'onglet quand l'Explorateur Windows prend le focus (dossier ouvert).
+      // Pas de minuterie : si Chrome affiche sa demande de confirmation, la page reste ouverte.
+      let launchedAt = 0;
+      const armClose = () => { launchedAt = Date.now(); };
+      window.addEventListener('blur', () => {
+        if (launchedAt && Date.now() - launchedAt < 10000) {
+          setTimeout(() => window.close(), 300);
+        }
+      });
+      link.addEventListener('click', armClose);
+
       // Tentative automatique : fonctionne une fois « Toujours autoriser » coché pour ce site.
-      setTimeout(() => { window.location.href = target; }, 300);
+      setTimeout(() => { armClose(); window.location.href = target; }, 300);
     } else {
       link.style.display = 'none';
     }
